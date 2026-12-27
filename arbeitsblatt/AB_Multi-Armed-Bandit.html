@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Das Banditen-Problem – Arbeitsblatt</title>
+<!-- worksheet.css und Schriften werden von scripts/render.cjs eingefügt -->
+</head>
+<body data-fach="Informatik · Bestärkendes Lernen" data-thema="Exploration vs. Exploitation" data-url="https://bandit.tinfo.space">
+
+<!-- ======================================================= SEITE 1 -->
+<section class="seite">
+  <header class="kopf">
+    <div class="titelzeile"><h1>Das Banditen-Problem: Wie findet man den besten Automaten?</h1></div>
+  </header>
+
+  <main class="inhalt">
+    <p class="ziele"><b>Ziele:</b> Ich kann das Multi-Armed-Bandit-Problem beschreiben, Schätzwerte und Regret berechnen und Strategien für Exploration und Exploitation vergleichen und beurteilen.</p>
+
+    <!-- Einstieg -->
+    <div class="einstieg">
+      <figure>
+        <svg width="250" height="128" viewBox="0 0 250 128" aria-label="Vier Spielautomaten A bis D mit unbekannter Gewinnchance">
+          <defs>
+            <g id="ab-automat">
+              <rect x="0" y="14" width="46" height="84" rx="7" fill="#fff" stroke="#1F2433" stroke-width="1.5"/>
+              <rect x="5" y="0" width="36" height="18" rx="5" fill="#fff" stroke="#1F2433" stroke-width="1.5"/>
+              <rect x="5" y="30" width="36" height="22" rx="3" fill="#EAF2FD" stroke="#3F8CF0" stroke-width="1.3"/>
+              <rect x="10" y="78" width="26" height="12" rx="3" fill="#F3F4F7" stroke="#1F2433" stroke-width="1.2"/>
+              <line x1="51" y1="56" x2="51" y2="24" stroke="#1F2433" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="45" y="50" width="7" height="14" rx="2" fill="#fff" stroke="#1F2433" stroke-width="1.2"/>
+              <circle cx="51" cy="21" r="4.5" fill="#F2A12E" stroke="#C77A0A" stroke-width="1.2"/>
+            </g>
+          </defs>
+          <line x1="2" y1="112" x2="248" y2="112" stroke="#A3A9B5" stroke-width="1"/>
+          <use href="#ab-automat" transform="translate(4 14)"/>
+          <use href="#ab-automat" transform="translate(66 14)"/>
+          <use href="#ab-automat" transform="translate(128 14)"/>
+          <use href="#ab-automat" transform="translate(190 14)"/>
+          <g font-size="12" font-weight="700" text-anchor="middle" fill="#1F2433">
+            <text x="27" y="27">A</text><text x="89" y="27">B</text><text x="151" y="27">C</text><text x="213" y="27">D</text>
+          </g>
+          <g font-size="11" font-weight="700" text-anchor="middle" fill="#1F63C6">
+            <text x="27" y="59">p = ?</text><text x="89" y="59">p = ?</text><text x="151" y="59">p = ?</text><text x="213" y="59">p = ?</text>
+          </g>
+          <text x="125" y="126" text-anchor="middle" font-size="11" fill="#5B6272">Münze (r = 1) oder Niete (r = 0)</text>
+        </svg>
+      </figure>
+      <div>
+        <h2><span class="badge">Einstieg</span> Selbst spielen <span class="sozial einzel" style="margin-left:auto">Einzelarbeit</span></h2>
+        <p>Vier Automaten zahlen mit <b>geheimen Gewinnchancen</b> <i>p</i> eine Münze aus. Du hast 50 Züge. <b class="op">Spiele</b> auf der Website eine Runde. <b class="op">Notiere</b> deine Strategie in einem Satz sowie Münzen und Regret.</p>
+        <div class="linien" style="--z:2"><span class="loes">Individuell, z. B.: „Erst jeden Automaten ein paar Mal testen, dann den besten nutzen.“ Münzen und Regret laut Auflösung.</span></div>
+      </div>
+    </div>
+
+    <!-- A1 -->
+    <section class="aufgabe">
+      <header><span class="badge">A1</span><h2>Eine Runde auswerten</h2><span class="zusatz">Lenas Runde mit T = 50 Zügen (Beispielwerte)</span>
+        <div class="rechts"><span class="sozial einzel">Einzelarbeit</span></div></header>
+      <table class="raster zentriert">
+        <tr><th style="width:31%">Automat <i>a</i></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+        <tr><td class="k">wahre Chance <i>p<sub>a</sub></i> (aufgedeckt)</td><td>0,35</td><td>0,60</td><td>0,45</td><td>0,70</td></tr>
+        <tr><td class="k">gezogen <i>n<sub>a</sub></i></td><td>8</td><td>24</td><td>6</td><td>12</td></tr>
+        <tr><td class="k">Gewinne <i>g<sub>a</sub></i></td><td>2</td><td>14</td><td>3</td><td>9</td></tr>
+        <tr><td class="k">Schätzwert <i>q̂<sub>a</sub></i> = <i>g<sub>a</sub></i> / <i>n<sub>a</sub></i></td><td><span class="loes">0,25</span></td><td><span class="loes">≈ 0,58</span></td><td><span class="loes">0,50</span></td><td><span class="loes">0,75</span></td></tr>
+        <tr><td class="k">Lücke Δ<sub><i>a</i></sub> = <i>p</i>* − <i>p<sub>a</sub></i></td><td><span class="loes">0,35</span></td><td><span class="loes">0,10</span></td><td><span class="loes">0,25</span></td><td><span class="loes">0</span></td></tr>
+      </table>
+      <p class="teil mt-s"><span class="tb">a)</span><b class="op">Berechne</b> die Schätzwerte <i>q̂<sub>a</sub></i> und die Lücken Δ<sub><i>a</i></sub> und <b class="op">trage</b> sie in die Tabelle <b class="op">ein</b>. <span class="afb">AFB I</span></p>
+      <p class="teil"><span class="tb">b)</span><b class="op">Berechne</b> Lenas Regret <i>R</i><sub>50</sub> = 50 · <i>p</i>* − Σ <i>r<sub>t</sub></i> und den erwarteten Regret Σ <i>n<sub>a</sub></i> · Δ<sub><i>a</i></sub>. <span class="afb">AFB II</span></p>
+      <div class="linien eingerueckt" style="--z:2"><span class="loes">Σ r = 2 + 14 + 3 + 9 = 28; R₅₀ = 50 · 0,70 − 28 = 35 − 28 = 7 Münzen.<br>Erwarteter Regret: 8 · 0,35 + 24 · 0,10 + 6 · 0,25 + 12 · 0 = 2,8 + 2,4 + 1,5 = 6,7 Münzen.</span></div>
+      <p class="teil"><span class="tb">c)</span><b class="op">Erläutere</b>, warum Lena den besten Automaten zu selten gezogen hat. <span class="afb">AFB II</span></p>
+      <div class="linien eingerueckt" style="--z:2"><span class="loes">B lieferte früh gute Ergebnisse (q̂ ≈ 0,58), Lena nutzte B aus (Exploitation). D wurde nur 12-mal getestet; erst spät zeigte sich, dass D besser ist.</span></div>
+    </section>
+
+    <!-- Merke -->
+    <div class="merke">
+      <div class="merke-titel"><span class="badge">Merke</span> Exploration, Exploitation und Regret</div>
+      <p><b>Exploration</b> heißt, <span class="luecke" style="--b:52mm"><span class="loes">wenig bekannte Automaten zu testen</span></span>, um Informationen zu sammeln. <b>Exploitation</b> heißt, <span class="luecke" style="--b:50mm"><span class="loes">den bisher besten Automaten zu ziehen</span></span>. Der Schätzwert ist <i>q̂<sub>a</sub></i> = <span class="luecke" style="--b:20mm"><span class="loes">g<sub>a</sub> / n<sub>a</sub></span></span>. Der Regret <i>R<sub>T</sub></i> = <span class="luecke" style="--b:30mm"><span class="loes">T · p* − Σ r<sub>t</sub></span></span> misst den Verlust gegenüber <span class="luecke" style="--b:56mm"><span class="loes">dem besten Automaten von Anfang an</span></span>.</p>
+    </div>
+
+    <!-- A2 -->
+    <section class="aufgabe wachsen">
+      <header><span class="badge">A2</span><h2>Schätzwerte Schritt für Schritt aktualisieren</h2>
+        <div class="rechts"><span class="sozial einzel">Einzelarbeit</span></div></header>
+      <p class="teil"><span class="tb">a)</span>Für den Mittelwert der ersten <i>n</i> Belohnungen gilt <i>q̂<sub>n</sub></i> = (<i>r</i><sub>1</sub> + … + <i>r<sub>n</sub></i>) / <i>n</i>. <b class="op">Leite</b> daraus die Formel <i>q̂<sub>n</sub></i> = <i>q̂</i><sub><i>n</i>−1</sub> + (<i>r<sub>n</sub></i> − <i>q̂</i><sub><i>n</i>−1</sub>) / <i>n</i> <b class="op">her</b>. <span class="afb">AFB III</span></p>
+      <div class="linien eingerueckt" style="--z:3"><span class="loes">Es gilt r₁ + … + rₙ₋₁ = (n − 1) · q̂ₙ₋₁. Eingesetzt:<br>q̂ₙ = ((n − 1) · q̂ₙ₋₁ + rₙ) / n = (n · q̂ₙ₋₁ − q̂ₙ₋₁ + rₙ) / n<br>&nbsp;&nbsp;&nbsp;&nbsp;= q̂ₙ₋₁ + (rₙ − q̂ₙ₋₁) / n</span></div>
+      <p class="teil"><span class="tb">b)</span>Lena zieht B ein 25. Mal und gewinnt. <b class="op">Berechne</b> die neue Schätzung mit der Formel aus a). <span class="afb">AFB II</span></p>
+      <div class="linien eingerueckt" style="--z:1"><span class="loes">q̂ = 14/24 + (1 − 14/24) / 25 ≈ 0,583 + 0,017 = 0,60 = 15/25</span></div>
+    </section>
+  </main>
+</section>
+
+<!-- ======================================================= SEITE 2 -->
+<section class="seite">
+  <header class="kopf">
+    <div class="titelzeile"><h1>Strategien vergleichen und übertragen</h1></div>
+  </header>
+
+  <main class="inhalt">
+    <!-- A3 -->
+    <section class="aufgabe">
+      <header><span class="badge">A3</span><h2>Strategien in der Simulation</h2><span class="zusatz">Website, Abschnitt 5: 200 Läufe × 1.000 Züge</span>
+        <div class="rechts"><span class="sozial partner">Partnerarbeit</span></div></header>
+      <p class="teil"><span class="tb">a)</span><b class="op">Lest</b> den Ø Regret nach 1.000 Zügen <b class="op">ab</b> und <b class="op">beschreibt</b> den Verlauf der Kurve. <span class="afb">AFB I</span></p>
+      <table class="raster">
+        <tr><th style="width:26%">Strategie</th><th style="width:19%">Ø Regret (ca.)</th><th>Verlauf der Kurve</th></tr>
+        <tr><td>Zufällig</td><td><span class="loes">≈ 220</span></td><td><span class="loes">steigt linear und am steilsten</span></td></tr>
+        <tr><td>Greedy</td><td><span class="loes">≈ 60 bis 90</span></td><td><span class="loes">steigt fast linear (hängt oft am falschen Automaten)</span></td></tr>
+        <tr><td>ε-Greedy (ε = 0,1)</td><td><span class="loes">≈ 35 bis 45</span></td><td><span class="loes">flacher, aber weiter linear (dauerhaft 10 % Zufall)</span></td></tr>
+        <tr><td>UCB1 (c = 1)</td><td><span class="loes">≈ 40</span></td><td><span class="loes">wird immer flacher (wächst etwa wie ln t)</span></td></tr>
+      </table>
+      <p class="teil mt-s"><span class="tb">b)</span><b class="op">Erklärt</b>, warum Greedy manchmal dauerhaft an einem schlechteren Automaten hängen bleibt. <span class="afb">AFB II</span></p>
+      <div class="linien eingerueckt" style="--z:1"><span class="loes">Niete beim ersten Test → q̂ = 0 → wird nie wieder gezogen, die Schätzung bleibt falsch.</span></div>
+    </section>
+
+    <!-- A4 -->
+    <section class="aufgabe">
+      <header><span class="badge">A4</span><h2>Welches ε ist gut?</h2><span class="zusatz">Modus „ε-Werte“: ε = 0; 0,01; 0,1; 0,3</span>
+        <div class="rechts"><span class="sozial partner">Partnerarbeit</span></div></header>
+      <div class="spalten" style="grid-template-columns: 290px 1fr">
+        <div>
+          <p class="teil"><span class="tb">a)</span><b class="op">Ermittelt</b> mit der Simulation das beste und das schlechteste ε. <span class="afb">AFB II</span></p>
+          <table class="raster zentriert">
+            <tr><th>Züge</th><th>bestes ε</th><th>schlechtestes</th></tr>
+            <tr><td>100</td><td><span class="loes">0 – 0,1 (knapp)</span></td><td><span class="loes">0,3</span></td></tr>
+            <tr><td>1.000</td><td><span class="loes">0,1</span></td><td><span class="loes">0 oder 0,3</span></td></tr>
+            <tr><td>5.000</td><td><span class="loes">0,1 / 0,01</span></td><td><span class="loes">0 oder 0,3</span></td></tr>
+          </table>
+        </div>
+        <div>
+          <p class="teil"><span class="tb">b)</span><b class="op">Begründet</b>, warum das beste ε von der Anzahl der Züge abhängt. <b class="op">Entwickelt</b> eine Verbesserung von ε-Greedy. <span class="afb">AFB III</span></p>
+          <div class="linien" style="--z:4"><span class="loes">Bei wenigen Zügen lohnt Erkunden kaum: Das Wissen kann nicht lange genutzt werden. Bei vielen Zügen zahlt sich Exploration aus, kostet aber dauerhaft. Idee: ε mit der Zeit verkleinern (z. B. ε = 1/t).</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A5 -->
+    <section class="aufgabe">
+      <header><span class="badge">A5</span><h2>Vertiefung: UCB1 nachrechnen</h2><span class="zusatz">nach <i>t</i> = 20 Zügen, <i>c</i> = 1, ln 20 ≈ 3,0</span>
+        <div class="rechts"><span class="sozial einzel">Einzelarbeit</span></div></header>
+      <div class="spalten" style="grid-template-columns: 1fr 300px">
+        <div>
+        <table class="raster zentriert">
+          <tr><th style="width:34%">Automat</th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+          <tr><td class="k"><i>n<sub>a</sub></i> | <i>g<sub>a</sub></i></td><td>12 | 7</td><td>4 | 2</td><td>3 | 1</td><td>1 | 0</td></tr>
+          <tr><td class="k"><i>q̂<sub>a</sub></i></td><td><span class="loes">0,58</span></td><td><span class="loes">0,50</span></td><td><span class="loes">0,33</span></td><td><span class="loes">0</span></td></tr>
+          <tr><td class="k">Bonus √(ln <i>t</i> / <i>n<sub>a</sub></i>)</td><td><span class="loes">0,50</span></td><td><span class="loes">0,87</span></td><td><span class="loes">1,00</span></td><td><span class="loes">1,73</span></td></tr>
+          <tr><td class="k">UCB-Wert</td><td><span class="loes">1,08</span></td><td><span class="loes">1,37</span></td><td><span class="loes">1,33</span></td><td><span class="loes">1,73</span></td></tr>
+        </table>
+        <div class="info mt-s">UCB1 wählt den Automaten mit dem größten Wert <b><i>q̂<sub>a</sub></i> + <i>c</i> · √(ln <i>t</i> / <i>n<sub>a</sub></i>)</b>. Der Bonus ist groß, wenn ein Automat selten gezogen wurde.</div>
+        </div>
+        <div>
+          <p class="teil"><span class="tb">a)</span><b class="op">Berechne</b> die fehlenden Werte. <b class="op">Gib an</b>, welchen Automaten UCB1 und welchen Greedy wählt. <span class="afb">AFB II</span></p>
+          <div class="linien" style="--z:1"><span class="loes">UCB1: D (1,73); Greedy: A (0,58)</span></div>
+          <p class="teil"><span class="tb">b)</span><b class="op">Erläutere</b>, warum UCB1 „optimistisch bei Unsicherheit“ heißt. <span class="afb">AFB II</span></p>
+          <div class="linien" style="--z:3"><span class="loes">D ist nach einem Zug sehr unsicher. UCB1 traut ihm eine hohe Chance zu und testet ihn. Mit jedem Zug sinkt der Bonus.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A6 -->
+    <section class="aufgabe wachsen">
+      <header><span class="badge">A6</span><h2>Transfer: Banditen im Alltag</h2>
+        <div class="rechts"><span class="sozial gruppe">Gruppenarbeit</span></div></header>
+      <p class="teil"><span class="tb">a)</span><b class="op">Übertragt</b> das Modell auf die Beispiele. <span class="afb">AFB II</span></p>
+      <table class="raster">
+        <tr><th style="width:21%">Situation</th><th style="width:25%">„Arme“</th><th style="width:22%">Belohnung</th><th>Exploration bedeutet …</th></tr>
+        <tr><td>Empfehlungs-Feed</td><td><span class="loes">Videos, Themen</span></td><td><span class="loes">Klick, Like, Watchtime</span></td><td><span class="loes">neue Themen einstreuen</span></td></tr>
+        <tr><td>Klinische Studie</td><td><span class="loes">Therapien</span></td><td><span class="loes">Heilungserfolg</span></td><td><span class="loes">neue Therapie einsetzen</span></td></tr>
+      </table>
+      <p class="teil mt-s"><span class="tb">b)</span><b class="op">Beurteilt</b>, ob bei einer klinischen Studie mehr oder weniger erkundet werden sollte als im Spiel. <span class="afb">AFB III</span></p>
+      <div class="linien eingerueckt" style="--z:2"><span class="loes">Jeder „Fehlzug“ betrifft einen Menschen: möglichst wenig an schlechtere Therapien. Ohne genug Daten bleibt aber unsicher, welche wirkt. Adaptive Studien als Kompromiss.</span></div>
+    </section>
+  </main>
+</section>
+
+</body>
+</html>
