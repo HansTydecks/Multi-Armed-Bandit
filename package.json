@@ -1,0 +1,19 @@
+{
+  "name": "multi-armed-bandit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interaktive Lernseite zum Multi-Armed-Bandit-Problem (Exploration vs. Exploitation)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/bandit.test.mjs"
+  },
+  "dependencies": {
+    "katex": "^0.19.4"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

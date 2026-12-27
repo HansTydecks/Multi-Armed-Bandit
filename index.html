@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Das Banditen-Problem – Exploration vs. Exploitation | tinfo.space</title>
+  <meta name="description" content="Interaktive Lernseite zum Multi-Armed-Bandit-Problem: selbst an vier Spielautomaten spielen, Schätzwerte und Regret berechnen, Strategien wie Greedy, ε-Greedy und UCB1 vergleichen. Für den Informatikunterricht in der Oberstufe." />
+  <meta name="theme-color" content="#3b2380" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='44' height='48' rx='9' fill='%235b36c4'/%3E%3Crect x='12' y='20' width='32' height='18' rx='4' fill='%23fff'/%3E%3Ccircle cx='28' cy='29' r='6' fill='%23f6c22e' stroke='%239a6b00' stroke-width='2'/%3E%3Cpath d='M54 34 V14' stroke='%23bdb7cf' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='12' r='6' fill='%23e53e3e'/%3E%3Crect x='16' y='44' width='24' height='8' rx='3' fill='%23120c24'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip" href="#spielen">Direkt zum Spiel</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#problem" aria-label="Zum Seitenanfang">
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect x="6" y="10" width="44" height="48" rx="9" fill="#5b36c4"/><rect x="12" y="20" width="32" height="18" rx="4" fill="#fff"/><circle cx="28" cy="29" r="6" fill="#f6c22e" stroke="#9a6b00" stroke-width="2"/><path d="M54 34 V14" stroke="#bdb7cf" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="12" r="6" fill="#e53e3e"/><rect x="16" y="44" width="24" height="8" rx="3" fill="#120c24"/></svg>
+        <span>Banditen-Problem</span>
+      </a>
+      <nav class="nav" aria-label="Abschnitte">
+        <a href="#problem">Problem</a>
+        <a href="#spielen">Spielen</a>
+        <a href="#mathematik">Mathematik</a>
+        <a href="#strategien">Strategien</a>
+        <a href="#simulation">Simulation</a>
+        <a href="#alltag">Alltag</a>
+        <a href="#arbeitsblatt">Arbeitsblatt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================================ PROBLEM -->
+    <section id="problem" class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="kicker">Bestärkendes Lernen · Exploration vs. Exploitation</p>
+          <h1>Das Banditen-Problem</h1>
+          <p class="lead">Vier Spielautomaten, 50 Züge, geheime Gewinnchancen. Jeder Zug bringt eine Münze – oder eine Niete. Wie holst du insgesamt am meisten heraus?</p>
+          <ul class="chips" aria-label="Spielregeln">
+            <li><b>k = 4</b> Automaten</li>
+            <li><b>T = 50</b> Züge</li>
+            <li>Gewinn: <b>1 Münze</b> oder <b>Niete</b></li>
+          </ul>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#spielen">Selbst spielen</a>
+            <a class="btn btn-ghost" href="#mathematik">Zur Mathematik</a>
+          </div>
+        </div>
+        <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+      </div>
+      <div class="wrap">
+        <aside class="leitfrage leitfrage-hero">
+          <span class="leitfrage-label">Leitfrage</span>
+          <p>„Wie findest du den besten Automaten, ohne zu viele Züge zu verschwenden?“</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="h-modell">
+      <div class="wrap">
+        <h2 id="h-modell" class="section-title"><span class="num">1</span>Das Modell</h2>
+        <div class="two-col">
+          <div class="prose">
+            <p>Ein Spielautomat heißt umgangssprachlich <b>einarmiger Bandit</b>: Er hat einen Hebel – und nimmt dir meistens dein Geld ab. Beim <b>Multi-Armed-Bandit-Problem</b> stehen <i>k</i> solche Automaten nebeneinander.</p>
+            <p>Jeder Automat <i>a</i> hat eine feste, aber <b>geheime Gewinnchance</b> <span class="nowrap"><span class="tex" data-tex="p_a"></span>.</span> Ziehst du seinen Hebel, bekommst du mit Wahrscheinlichkeit <span class="tex" data-tex="p_a"></span> eine Münze (Belohnung <span class="tex" data-tex="r = 1"></span>), sonst eine Niete <span class="nowrap">(<span class="tex" data-tex="r = 0"></span>).</span></p>
+            <p>Das ist ein Mini-Beispiel für <b>bestärkendes Lernen</b>: Ein <b>Agent</b> (du oder ein Bot) wählt eine <b>Aktion</b>, die <b>Umgebung</b> antwortet mit einer <b>Belohnung</b> – und aus diesen Erfahrungen lernt der Agent.</p>
+          </div>
+          <figure class="figure">
+            <svg class="loop-diagram" viewBox="0 0 520 230" role="img" aria-label="Kreislauf: Der Agent wählt einen Automaten, die Umgebung gibt eine Belohnung zurück.">
+              <defs>
+                <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--primary)"/></marker>
+                <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--gold-ink)"/></marker>
+              </defs>
+              <!-- Agent -->
+              <rect x="14" y="58" width="150" height="118" rx="18" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"/>
+              <g transform="translate(89 104)">
+                <rect x="-24" y="-26" width="48" height="38" rx="10" fill="var(--primary)"/>
+                <circle cx="-9" cy="-8" r="5" fill="#fff"/><circle cx="9" cy="-8" r="5" fill="#fff"/>
+                <circle cx="-9" cy="-8" r="2.2" fill="#1d1534"/><circle cx="9" cy="-8" r="2.2" fill="#1d1534"/>
+                <path d="M-8 4 Q0 9 8 4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <line x1="0" y1="-26" x2="0" y2="-36" stroke="var(--primary)" stroke-width="3"/><circle cx="0" cy="-39" r="4" fill="var(--gold)"/>
+              </g>
+              <text x="89" y="146" text-anchor="middle" class="d-title">Agent</text>
+              <text x="89" y="164" text-anchor="middle" class="d-sub">du oder ein Bot</text>
+              <!-- Umgebung -->
+              <rect x="356" y="58" width="150" height="118" rx="18" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+              <g transform="translate(378 74)">
+                <g><rect width="22" height="34" rx="5" fill="#6d4ad8"/><rect x="4" y="9" width="14" height="10" rx="2" fill="#fff"/><text x="11" y="18" text-anchor="middle" font-size="9" font-weight="800" fill="#6d4ad8">?</text></g>
+                <g transform="translate(27 0)"><rect width="22" height="34" rx="5" fill="#0e8a94"/><rect x="4" y="9" width="14" height="10" rx="2" fill="#fff"/><text x="11" y="18" text-anchor="middle" font-size="9" font-weight="800" fill="#0e8a94">?</text></g>
+                <g transform="translate(54 0)"><rect width="22" height="34" rx="5" fill="#c2417a"/><rect x="4" y="9" width="14" height="10" rx="2" fill="#fff"/><text x="11" y="18" text-anchor="middle" font-size="9" font-weight="800" fill="#c2417a">?</text></g>
+                <g transform="translate(81 0)"><rect width="22" height="34" rx="5" fill="#2f6fd6"/><rect x="4" y="9" width="14" height="10" rx="2" fill="#fff"/><text x="11" y="18" text-anchor="middle" font-size="9" font-weight="800" fill="#2f6fd6">?</text></g>
+              </g>
+              <text x="431" y="146" text-anchor="middle" class="d-title">Umgebung</text>
+              <text x="431" y="164" text-anchor="middle" class="d-sub">4 Automaten, p geheim</text>
+              <!-- Pfeile -->
+              <path d="M150 58 C 210 30, 310 30, 370 58" fill="none" stroke="var(--primary)" stroke-width="3" marker-end="url(#arr-p)"/>
+              <text x="260" y="22" text-anchor="middle" class="d-arrow">Aktion: Automat a wählen</text>
+              <path d="M370 176 C 310 200, 210 200, 150 176" fill="none" stroke="var(--gold-ink)" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arr-g)"/>
+              <text x="260" y="224" text-anchor="middle" class="d-arrow gold">Belohnung: r = 1 oder r = 0</text>
+              <g transform="translate(260 194)"><use href="#sym-coin" x="-12" y="-12" width="24" height="24"/></g>
+            </svg>
+          </figure>
+        </div>
+
+        <div class="dilemma">
+          <article class="card card-explore">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="44" height="44"><circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="4"/><path d="M30 30 L41 41" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><text x="21" y="27" text-anchor="middle" font-size="15" font-weight="800" fill="currentColor">?</text></svg>
+            </div>
+            <h3>Exploration – erkunden</h3>
+            <p>Du probierst einen Automaten, über den du noch wenig weißt, um <b>Informationen zu sammeln</b>.</p>
+            <p class="risk"><b>Risiko:</b> kurzfristig schlechtere Ergebnisse, weil du Züge an schwächere Automaten „verschenkst“.</p>
+          </article>
+          <div class="vs" aria-hidden="true">vs.</div>
+          <article class="card card-exploit">
+            <div class="card-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="44" height="44"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="2.5" fill="currentColor"/></svg>
+            </div>
+            <h3>Exploitation – ausnutzen</h3>
+            <p>Du ziehst den Automaten, der nach deinen bisherigen Erfahrungen <b>am besten</b> ist.</p>
+            <p class="risk"><b>Risiko:</b> Ein noch besserer Automat wird nie entdeckt, weil du ihn zu früh abgeschrieben hast.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ SPIELEN -->
+    <section id="spielen" class="section section-play" aria-labelledby="h-spielen">
+      <div class="wrap">
+        <h2 id="h-spielen" class="section-title"><span class="num">2</span>Selbst spielen</h2>
+        <p class="intro">Du hast <b>50 Züge</b>. <b>Klicke</b> auf einen Automaten, <b>ziehe den Hebel</b> nach unten oder drücke die Tasten <kbd>1</kbd> bis <kbd>4</kbd>. Unter jedem Automaten siehst du, was du bisher über ihn weißt. Am Ende werden die wahren Gewinnchancen aufgedeckt.</p>
+
+        <div class="status" id="play-status">
+          <div class="status-item"><span class="status-label">Zug</span><span class="status-value" id="play-turn">0 / 50</span></div>
+          <div class="status-item status-coins"><span class="status-label">Münzen</span><span class="status-value"><svg width="22" height="22" aria-hidden="true"><use href="#sym-coin"/></svg><span id="play-coins">0</span></span></div>
+          <div class="progress" aria-hidden="true"><div class="progress-bar" id="play-progress"></div></div>
+          <button class="btn btn-small btn-ghost" id="play-new" type="button">Neue Runde</button>
+        </div>
+
+        <div class="bank" id="play-bank"></div>
+
+        <div class="result" id="play-result" hidden>
+          <h3>Auflösung</h3>
+          <div class="result-grid">
+            <div class="kpi"><span class="kpi-label">Deine Münzen</span><span class="kpi-value" id="res-coins">–</span></div>
+            <div class="kpi"><span class="kpi-label">Erwartetes Optimum <span class="tex" data-tex="T \cdot p^*"></span></span><span class="kpi-value" id="res-opt">–</span></div>
+            <div class="kpi kpi-accent"><span class="kpi-label">Dein Regret <span class="tex" data-tex="R_T"></span></span><span class="kpi-value" id="res-regret">–</span></div>
+            <div class="kpi"><span class="kpi-label">Züge am besten Automaten</span><span class="kpi-value" id="res-best">–</span></div>
+          </div>
+          <p class="result-text" id="res-text"></p>
+          <div class="table-wrap">
+            <table class="data-table" id="res-table">
+              <thead><tr><th>Automat</th><th>wahre Chance <span class="tex" data-tex="p_a"></span></th><th>gezogen <span class="tex" data-tex="n_a"></span></th><th>Gewinne <span class="tex" data-tex="g_a"></span></th><th>Schätzung <span class="tex" data-tex="\hat q_a"></span></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="res-again" type="button">Neue Runde spielen</button>
+            <a class="btn btn-ghost" href="#mathematik">Mit deinen Zahlen rechnen</a>
+            <a class="btn btn-ghost" href="#strategien">Einen Bot dieselben Automaten spielen lassen</a>
+          </div>
+        </div>
+
+        <aside class="leitfrage">
+          <span class="leitfrage-label">Leitfragen</span>
+          <p>Wie bist du vorgegangen? Ab welchem Zug warst du dir sicher, welcher Automat der beste ist?</p>
+          <p>Wie viele Züge hast du zum Erkunden „geopfert“ – und hat sich das gelohnt?</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ MATHEMATIK -->
+    <section id="mathematik" class="section" aria-labelledby="h-mathe">
+      <div class="wrap">
+        <h2 id="h-mathe" class="section-title"><span class="num">3</span>Mathematik</h2>
+        <p class="intro">Mit wenigen Formeln lässt sich beschreiben, was du beim Spielen intuitiv getan hast: Gewinnchancen schätzen, Schätzungen aktualisieren und den Verlust gegenüber der besten Wahl messen.</p>
+
+        <div class="math-grid">
+          <article class="card math-card">
+            <h3><span class="tag">3.1</span> Erwartungswert eines Automaten</h3>
+            <p>Eine Münze ist 1 wert, eine Niete 0. Im Mittel bringt ein Zug an Automat <i>a</i> also genau seine Gewinnchance:</p>
+            <div class="tex display" data-tex="\mathbb{E}[\,r \mid a\,] = 1 \cdot p_a + 0 \cdot (1 - p_a) = p_a"></div>
+            <p>Der beste Automat <span class="tex" data-tex="a^*"></span> hat die größte Chance <span class="tex" data-tex="p^* = \max_a p_a"></span>. Wüsstest du ihn, würdest du in <i>T</i> Zügen im Mittel <span class="tex" data-tex="T \cdot p^*"></span> Münzen gewinnen.</p>
+          </article>
+
+          <article class="card math-card">
+            <h3><span class="tag">3.2</span> Schätzwert aus Erfahrung</h3>
+            <p>Die Chancen sind geheim. Du kannst sie nur aus deinen Zügen schätzen: <span class="tex" data-tex="n_a"></span> = Anzahl Züge an <i>a</i>, <span class="tex" data-tex="g_a"></span> = Anzahl Gewinne.</p>
+            <div class="tex display" data-tex="\hat q_a = \frac{g_a}{n_a}"></div>
+            <p>Je größer <span class="tex" data-tex="n_a"></span>, desto genauer (Gesetz der großen Zahlen). Die typische Abweichung beträgt etwa</p>
+            <div class="tex display" data-tex="\sigma_a \approx \sqrt{\frac{\hat q_a\,(1 - \hat q_a)}{n_a}}"></div>
+            <p class="small">Beispiel: Nach 5 Zügen mit <span class="tex" data-tex="\hat q = 0{,}6"></span> ist <span class="tex" data-tex="\sigma \approx 0{,}22"></span> – die wahre Chance könnte genauso gut 40 % oder 80 % sein.</p>
+          </article>
+
+          <article class="card math-card math-wide">
+            <h3><span class="tag">3.3</span> Schätzung Schritt für Schritt aktualisieren</h3>
+            <p>Ein Computer muss nicht alle bisherigen Belohnungen speichern. Ist <span class="tex" data-tex="\hat q_{n-1}"></span> der Mittelwert der ersten <span class="tex" data-tex="n-1"></span> Belohnungen und <span class="tex" data-tex="r_n"></span> die neue, dann gilt:</p>
+            <div class="tex display" data-tex="\begin{aligned} \hat q_n &= \frac{1}{n}\sum_{i=1}^{n} r_i = \frac{1}{n}\Big(r_n + (n-1)\,\hat q_{n-1}\Big) \\ &= \hat q_{n-1} + \frac{1}{n}\,\big(r_n - \hat q_{n-1}\big) \end{aligned}"></div>
+            <div class="formula-explain">
+              <div><span class="pill pill-old">alte Schätzung</span></div>
+              <div><span class="pill pill-step">Schrittweite 1/n</span></div>
+              <div><span class="pill pill-err">Überraschung r − q̂</span></div>
+            </div>
+            <p>Merksatz: <b>neue Schätzung = alte Schätzung + Schrittweite · (Belohnung − alte Schätzung)</b>. Pro Automat genügen also zwei Zahlen: <span class="tex" data-tex="\hat q_a"></span> und <span class="tex" data-tex="n_a"></span>. Dieses Muster steckt in fast allen Lernverfahren des bestärkenden Lernens.</p>
+          </article>
+
+          <article class="card math-card math-wide">
+            <h3><span class="tag">3.4</span> Regret – der Preis des Nichtwissens</h3>
+            <p>Der <b>Regret</b> (engl. „Bedauern“) misst, wie viel du gegenüber jemandem verloren hast, der den besten Automaten von Anfang an kennt:</p>
+            <div class="tex display" data-tex="R_T = T \cdot p^* - \sum_{t=1}^{T} r_t"></div>
+            <p>Weil Glück mitspielt, kann <span class="tex" data-tex="R_T"></span> in einer einzelnen Runde sogar negativ sein. Aussagekräftiger ist der <b>erwartete Regret</b>. Mit der Lücke <span class="tex" data-tex="\Delta_a = p^* - p_a"></span> jedes Automaten gilt:</p>
+            <div class="tex display" data-tex="\mathbb{E}[R_T] = \sum_{a} \mathbb{E}[n_a] \cdot \Delta_a \;\geq\; 0"></div>
+            <p>Jeder Zug an einem schlechteren Automaten kostet im Mittel genau seine Lücke <span class="tex" data-tex="\Delta_a"></span>. Gute Strategien halten den Regret klein – sie <b>erkunden genug, aber nicht zu viel</b>.</p>
+          </article>
+
+          <article class="card math-card math-wide example" id="math-example">
+            <h3><span class="tag">3.5</span> <span id="ex-title">Rechenbeispiel</span></h3>
+            <div id="ex-body"></div>
+          </article>
+        </div>
+
+        <aside class="leitfrage">
+          <span class="leitfrage-label">Leitfragen</span>
+          <p>Warum kann dein Regret negativ werden, der erwartete Regret aber nie?</p>
+          <p>Warum braucht die Schritt-für-Schritt-Formel nur zwei Zahlen pro Automat – und warum ist das für einen Computer wichtig?</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ STRATEGIEN -->
+    <section id="strategien" class="section section-alt" aria-labelledby="h-strat">
+      <div class="wrap">
+        <h2 id="h-strat" class="section-title"><span class="num">4</span>Strategien: Bots spielen lassen</h2>
+        <p class="intro">Ein Bot braucht eine feste Regel, wann er erkundet und wann er ausnutzt. Vier klassische Strategien:</p>
+
+        <div class="strategy-grid">
+          <article class="card strat-card" style="--c: var(--s1)">
+            <h3>Zufällig</h3>
+            <p>Wählt in jedem Zug einen zufälligen Automaten. <b>Nur Exploration</b> – lernt nie dazu.</p>
+            <div class="tex display" data-tex="a_t \sim \text{gleichverteilt}"></div>
+          </article>
+          <article class="card strat-card" style="--c: var(--s2)">
+            <h3>Greedy (gierig)</h3>
+            <p>Testet jeden Automaten einmal und nimmt danach immer den mit der höchsten Schätzung (bei Gleichstand zufällig). <b>Nur Exploitation.</b></p>
+            <div class="tex display" data-tex="a_t = \arg\max_a \hat q_a"></div>
+          </article>
+          <article class="card strat-card" style="--c: var(--s3)">
+            <h3>ε-Greedy</h3>
+            <p>Meistens gierig, aber mit Wahrscheinlichkeit <span class="tex" data-tex="\varepsilon"></span> ein zufälliger Automat. Ein einfacher Kompromiss.</p>
+            <div class="tex display" data-tex="a_t = \begin{cases} \text{zufällig} & \text{mit W. } \varepsilon \\ \arg\max_a \hat q_a & \text{mit W. } 1-\varepsilon \end{cases}"></div>
+          </article>
+          <article class="card strat-card" style="--c: var(--s4)">
+            <h3>UCB1 <span class="badge-deep">Vertiefung</span></h3>
+            <p>„Optimismus bei Unsicherheit“: Zur Schätzung kommt ein Bonus, der groß ist, wenn ein Automat selten gezogen wurde.</p>
+            <div class="tex display" data-tex="a_t = \arg\max_a \Big(\hat q_a + c\sqrt{\tfrac{\ln t}{n_a}}\Big)"></div>
+          </article>
+        </div>
+
+        <div class="arena card" id="arena">
+          <div class="arena-controls">
+            <fieldset class="segmented" id="bot-strategy">
+              <legend>Strategie</legend>
+              <label><input type="radio" name="bot-s" value="random" /> <span>Zufällig</span></label>
+              <label><input type="radio" name="bot-s" value="greedy" /> <span>Greedy</span></label>
+              <label><input type="radio" name="bot-s" value="epsGreedy" checked /> <span>ε-Greedy</span></label>
+              <label><input type="radio" name="bot-s" value="ucb" /> <span>UCB1</span></label>
+            </fieldset>
+            <div class="sliders">
+              <label class="slider" id="bot-eps-wrap"><span class="slider-label">ε = <output id="bot-eps-out">0,10</output></span>
+                <input type="range" id="bot-eps" min="0" max="0.5" step="0.01" value="0.1" />
+              </label>
+              <label class="slider" id="bot-c-wrap" hidden><span class="slider-label">c = <output id="bot-c-out">1,00</output></span>
+                <input type="range" id="bot-c" min="0" max="2" step="0.05" value="1" />
+              </label>
+              <label class="slider"><span class="slider-label">Tempo: <output id="bot-speed-out">4 Züge/s</output></span>
+                <input type="range" id="bot-speed" min="1" max="7" step="1" value="3" />
+              </label>
+              <label class="select">Züge
+                <select id="bot-steps"><option value="50" selected>50</option><option value="200">200</option></select>
+              </label>
+            </div>
+            <div class="arena-buttons">
+              <button class="btn btn-primary" id="bot-start" type="button">▶ Bot starten</button>
+              <button class="btn btn-ghost" id="bot-finish" type="button">⏭ Sofort zu Ende</button>
+              <button class="btn btn-ghost" id="bot-reset" type="button">↺ Zurücksetzen</button>
+            </div>
+            <p class="hint" id="bot-hint">Der Bot spielt <b>dieselben vier Automaten</b> wie du oben. Tipp: Spiele zuerst selbst – sonst verrät dir der Bot, welcher Automat gut ist.</p>
+          </div>
+
+          <div class="status status-bot">
+            <div class="status-item"><span class="status-label">Zug</span><span class="status-value" id="bot-turn">0 / 50</span></div>
+            <div class="status-item status-coins"><span class="status-label">Münzen</span><span class="status-value"><svg width="22" height="22" aria-hidden="true"><use href="#sym-coin"/></svg><span id="bot-coins">0</span></span></div>
+            <div class="status-item"><span class="status-label">Erkundet</span><span class="status-value" id="bot-explore">0 %</span></div>
+            <div class="decision" id="bot-decision" aria-live="polite">Wähle eine Strategie und starte den Bot.</div>
+          </div>
+
+          <div class="bank bank-bot" id="bot-bank"></div>
+
+          <div class="timeline-wrap">
+            <div class="timeline-head">
+              <span>Verlauf der Entscheidungen</span>
+              <span class="timeline-legend"><span class="tl-item"><span class="tl tl-init"></span>Start (jeden einmal)</span><span class="tl-item"><span class="tl tl-explore"></span>Exploration</span><span class="tl-item"><span class="tl tl-exploit"></span>Exploitation</span></span>
+            </div>
+            <div class="timeline" id="bot-timeline" aria-label="Verlauf: Buchstabe des gewählten Automaten je Zug"></div>
+          </div>
+
+          <div class="result result-bot" id="bot-result" hidden></div>
+        </div>
+
+        <aside class="leitfrage">
+          <span class="leitfrage-label">Leitfragen</span>
+          <p>Warum scheitert Greedy manchmal? Starte Greedy mehrmals und achte auf die ersten vier Züge.</p>
+          <details><summary>Denkanstoß</summary><p>Liefert der beste Automat beim ersten Versuch eine Niete, gilt er mit <span class="tex" data-tex="\hat q = 0"></span> als schlecht. Greedy probiert ihn dann nie wieder – die Schätzung kann sich nicht mehr korrigieren.</p></details>
+          <p>Wie verändert der Bonus bei UCB1 die Entscheidungen, wenn du <i>c</i> auf 0 stellst? Was passiert bei sehr großem <i>c</i>?</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ SIMULATION -->
+    <section id="simulation" class="section" aria-labelledby="h-sim">
+      <div class="wrap">
+        <h2 id="h-sim" class="section-title"><span class="num">5</span>Simulation: Welche Strategie ist wirklich gut?</h2>
+        <p class="intro">Eine einzelne Runde ist Glückssache. Darum lässt die Simulation jede Strategie viele Male spielen – in jedem Lauf an <b>neuen, zufälligen Automaten</b> – und mittelt die Ergebnisse. Alle Strategien bekommen dabei dieselben Automaten und dieselben Zufallszahlen, der Vergleich ist also fair.</p>
+
+        <div class="card sim">
+          <div class="sim-controls">
+            <fieldset class="segmented" id="sim-mode">
+              <legend>Vergleich</legend>
+              <label><input type="radio" name="sim-m" value="strategies" checked /> <span>Strategien</span></label>
+              <label><input type="radio" name="sim-m" value="eps" /> <span>ε-Werte</span></label>
+            </fieldset>
+            <fieldset class="checks" id="sim-strats">
+              <legend>Strategien</legend>
+              <label><input type="checkbox" value="random" checked /> Zufällig</label>
+              <label><input type="checkbox" value="greedy" checked /> Greedy</label>
+              <label><input type="checkbox" value="epsGreedy" checked /> ε-Greedy</label>
+              <label><input type="checkbox" value="ucb" checked /> UCB1</label>
+            </fieldset>
+            <div class="sliders">
+              <label class="slider" id="sim-eps-wrap"><span class="slider-label">ε = <output id="sim-eps-out">0,10</output></span>
+                <input type="range" id="sim-eps" min="0" max="0.5" step="0.01" value="0.1" />
+              </label>
+              <label class="slider" id="sim-c-wrap"><span class="slider-label">c = <output id="sim-c-out">1,00</output></span>
+                <input type="range" id="sim-c" min="0" max="2" step="0.05" value="1" />
+              </label>
+              <label class="select">Züge pro Lauf
+                <select id="sim-steps"><option value="100">100</option><option value="1000" selected>1.000</option><option value="5000">5.000</option></select>
+              </label>
+              <label class="select">Läufe
+                <select id="sim-runs"><option value="100">100</option><option value="200" selected>200</option><option value="500">500</option></select>
+              </label>
+            </div>
+            <div class="checks checks-inline">
+              <label><input type="checkbox" id="sim-drift" /> Gewinnchancen ändern sich langsam (Drift)</label>
+              <label><input type="checkbox" id="sim-alpha" /> Schätzung mit fester Schrittweite α = 0,1 statt 1/n</label>
+            </div>
+            <div class="arena-buttons">
+              <button class="btn btn-primary" id="sim-run" type="button">Simulation starten</button>
+              <span class="sim-info" id="sim-info" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="chart-head">
+            <fieldset class="segmented segmented-small" id="sim-metric" aria-label="Kennzahl">
+              
+              <label><input type="radio" name="sim-k" value="regret" checked /> <span>Ø kumulierter Regret</span></label>
+              <label><input type="radio" name="sim-k" value="reward" /> <span>Ø Gewinn pro Zug</span></label>
+              <label><input type="radio" name="sim-k" value="best" /> <span>% bester Automat</span></label>
+            </fieldset>
+            <div class="legend" id="sim-legend"></div>
+          </div>
+          <div id="sim-chart" class="chart-box"></div>
+          <p class="chart-note" id="sim-note"></p>
+          <details class="table-details">
+            <summary>Werte als Tabelle</summary>
+            <div class="table-wrap"><table class="data-table" id="sim-table"></table></div>
+          </details>
+        </div>
+
+        <aside class="leitfrage">
+          <span class="leitfrage-label">Leitfragen</span>
+          <p>Welches ε ist gut – und hängt das von der Anzahl der Züge ab? Vergleiche im Modus „ε-Werte“ 100 und 5.000 Züge.</p>
+          <p>Warum wächst der Regret von Zufällig und Greedy linear, der von UCB1 aber immer langsamer?</p>
+          <p>Was passiert, wenn sich die Gewinnchancen mit der Zeit ändern? Schalte „Drift“ ein und dann die feste Schrittweite α.</p>
+          <details><summary>Denkanstoß</summary><p>Mit Drift wird ein früher guter Automat später schlechter. Der Mittelwert mit 1/n „vergisst“ nichts und reagiert immer träger. Eine feste Schrittweite α gewichtet neue Erfahrungen stärker – und dauerhafte Exploration (ε &gt; 0) wird wichtiger.</p></details>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ ALLTAG -->
+    <section id="alltag" class="section section-alt" aria-labelledby="h-alltag">
+      <div class="wrap">
+        <h2 id="h-alltag" class="section-title"><span class="num">6</span>Das Dilemma im Alltag</h2>
+        <p class="intro">Überall, wo man wiederholt zwischen Optionen wählt und erst durch Ausprobieren lernt, steckt ein Banditen-Problem.</p>
+        <div class="everyday">
+          <article class="card ev-card">
+            <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><circle cx="32" cy="34" r="20" fill="var(--gold-soft)" stroke="var(--gold-ink)" stroke-width="3"/><circle cx="32" cy="34" r="12" fill="none" stroke="var(--gold-ink)" stroke-width="2"/><path d="M8 12 V26 M5 12 V20 M11 12 V20 M5 20 Q8 24 11 20 M8 26 V54" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M56 12 Q50 22 54 32 H56 V54" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+            <h3>Restaurantwahl</h3>
+            <p><b>Arme:</b> Restaurants der Stadt. <b>Belohnung:</b> Wie gut hat es geschmeckt? Immer zum Lieblingsitaliener – oder das neue Lokal testen?</p>
+          </article>
+          <article class="card ev-card">
+            <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="18" y="6" width="28" height="52" rx="6" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="3"/><rect x="23" y="20" width="18" height="10" rx="2" fill="var(--primary)" opacity=".5"/><rect x="23" y="34" width="18" height="10" rx="2" fill="var(--primary)" opacity=".3"/><path d="M38 13 A6 6 0 1 0 38.5 17" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round"/><path d="M39 10 L39 14 L35 14" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Empfehlungs-Feed</h3>
+            <p><b>Arme:</b> Themen oder Videos. <b>Belohnung:</b> Klick, Like, Watchtime. Der Algorithmus zeigt Bewährtes – und streut Neues ein, um dich besser kennenzulernen.</p>
+          </article>
+          <article class="card ev-card">
+            <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><g transform="rotate(-40 32 32)"><rect x="12" y="22" width="40" height="20" rx="10" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="3"/><path d="M32 22 V42" stroke="var(--teal)" stroke-width="3"/><path d="M32 24 H42 A8 8 0 0 1 42 40 H32 Z" fill="var(--teal)" opacity=".55"/></g></svg>
+            <h3>Klinische Studien</h3>
+            <p><b>Arme:</b> verschiedene Behandlungen. <b>Belohnung:</b> Heilungserfolg. Adaptive Studien geben der besseren Therapie nach und nach mehr Patientinnen und Patienten.</p>
+          </article>
+          <article class="card ev-card">
+            <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true"><rect x="4" y="12" width="26" height="40" rx="4" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="3"/><rect x="34" y="12" width="26" height="40" rx="4" fill="var(--gold-soft)" stroke="var(--gold-ink)" stroke-width="3"/><text x="17" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="var(--primary)">A</text><text x="47" y="39" text-anchor="middle" font-size="18" font-weight="800" fill="var(--gold-ink)">B</text></svg>
+            <h3>A/B-Tests</h3>
+            <p><b>Arme:</b> Varianten einer Webseite oder App. <b>Belohnung:</b> Anmeldung oder Kauf. Bandit-Verfahren schicken früh mehr Besucher zur besseren Variante.</p>
+          </article>
+        </div>
+        <aside class="leitfrage">
+          <span class="leitfrage-label">Leitfragen</span>
+          <p>Wo begegnet dir das Dilemma noch? Nenne für dein Beispiel die „Arme“, die Belohnung und was Exploration bedeutet.</p>
+          <p>Warum ist Exploration bei klinischen Studien eine ethische Frage? Warum ähneln Feeds mit „Zum Aktualisieren ziehen“ einem Spielautomaten?</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================================================ MERKE -->
+    <section id="merke" class="section" aria-labelledby="h-merke">
+      <div class="wrap">
+        <div class="merke">
+          <h2 id="h-merke"><span class="merke-badge">Merke</span> Zusammenfassung</h2>
+          <div class="merke-grid">
+            <p><b>Multi-Armed-Bandit-Problem:</b> Ein Agent wählt wiederholt eine von <i>k</i> Aktionen mit unbekannter Belohnungsverteilung und will die Summe der Belohnungen maximieren.</p>
+            <p><b>Exploration vs. Exploitation:</b> Wer nur ausnutzt, findet bessere Optionen nie. Wer nur erkundet, verschenkt Gewinne. Gute Strategien balancieren beides.</p>
+            <p><b>Schätzen:</b> <span class="tex" data-tex="\hat q_a = g_a / n_a"></span>, schrittweise berechnet mit <span class="tex" data-tex="\hat q \leftarrow \hat q + \tfrac{1}{n}(r - \hat q)"></span>.</p>
+            <p><b>Bewerten:</b> Der Regret <span class="tex" data-tex="R_T = T\cdot p^* - \sum r_t"></span> misst den Verlust gegenüber der besten Wahl. ε-Greedy und UCB1 halten ihn deutlich kleiner als Zufall oder reines Greedy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ ARBEITSBLATT -->
+    <section id="arbeitsblatt" class="section section-alt" aria-labelledby="h-ab">
+      <div class="wrap">
+        <h2 id="h-ab" class="section-title"><span class="num">7</span>Arbeitsblatt</h2>
+        <p class="intro">Das Arbeitsblatt (2 Seiten, A4) führt durch diese Seite: eigene Runde auswerten, Schätzwerte und Regret berechnen, Strategien in der Simulation vergleichen, UCB1 nachrechnen und auf Alltagsbeispiele übertragen.</p>
+        <div class="downloads">
+          <a class="card download" href="/arbeitsblatt/AB_Multi-Armed-Bandit.pdf" download>
+            <svg viewBox="0 0 48 56" width="40" height="46" aria-hidden="true"><path d="M4 4 H32 L44 16 V52 H4 Z" fill="var(--surface)" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round"/><path d="M32 4 V16 H44" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linejoin="round"/><path d="M12 28 H36 M12 36 H36 M12 44 H28" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <span><b>Arbeitsblatt</b><small>PDF · 2 Seiten</small></span>
+          </a>
+          <a class="card download" href="/arbeitsblatt/AB_Multi-Armed-Bandit_Musterloesung.pdf" download>
+            <svg viewBox="0 0 48 56" width="40" height="46" aria-hidden="true"><path d="M4 4 H32 L44 16 V52 H4 Z" fill="var(--surface)" stroke="#c0262d" stroke-width="3" stroke-linejoin="round"/><path d="M32 4 V16 H44" fill="none" stroke="#c0262d" stroke-width="3" stroke-linejoin="round"/><path d="M13 34 L20 41 L35 25" fill="none" stroke="#c0262d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span><b>Musterlösung</b><small>PDF · 2 Seiten</small></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="footer-brand">Ein Angebot von <a href="https://tinfo.space/" target="_blank" rel="noopener">tinfo.space</a></p>
+      <nav class="footer-links" aria-label="Rechtliches und Kontakt">
+        <a href="https://tinfo.space/students/informatik/kuenstliche-intelligenz/bestaerkendes-lernen" target="_blank" rel="noopener">Zurück zu „Bestärkendes Lernen“</a>
+        <a href="https://contact.tinfo.space/" target="_blank" rel="noopener">Kontakt</a>
+        <a href="https://tinfo.space/about/impressum" target="_blank" rel="noopener">Impressum</a>
+        <a href="https://tinfo.space/about/privacy" target="_blank" rel="noopener">Datenschutz</a>
+      </nav>
+      <p class="footer-note">Keine Cookies, kein Tracking. Alles läuft direkt in deinem Browser.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
