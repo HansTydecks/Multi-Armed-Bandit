@@ -191,7 +191,7 @@
             <div class="tex display" data-tex="\hat q_a = \frac{g_a}{n_a}"></div>
             <p>Je größer <span class="tex" data-tex="n_a"></span>, desto genauer (Gesetz der großen Zahlen). Die typische Abweichung beträgt etwa</p>
             <div class="tex display" data-tex="\sigma_a \approx \sqrt{\frac{\hat q_a\,(1 - \hat q_a)}{n_a}}"></div>
-            <p class="small">Beispiel: Nach 5 Zügen mit <span class="tex" data-tex="\hat q = 0{,}6"></span> ist <span class="tex" data-tex="\sigma \approx 0{,}22"></span> – die wahre Chance könnte genauso gut 40 % oder 80 % sein.</p>
+            <p class="small">Beispiel: Nach 5 Zügen mit <span class="tex" data-tex="\hat q = 0{,}6"></span> ist <span class="tex" data-tex="\sigma \approx 0{,}22"></span> – die wahre Chance könnte gut auch 40 % oder 80 % sein.</p>
           </article>
 
           <article class="card math-card math-wide">
@@ -253,7 +253,7 @@
           </article>
           <article class="card strat-card" style="--c: var(--s4)">
             <h3>UCB1 <span class="badge-deep">Vertiefung</span></h3>
-            <p>„Optimismus bei Unsicherheit“: Zur Schätzung kommt ein Bonus, der groß ist, wenn ein Automat selten gezogen wurde.</p>
+            <p>„Optimismus bei Unsicherheit“: Zur Schätzung kommt ein Bonus, der groß ist, wenn ein Automat selten gezogen wurde. Mit dem Regler <i>c</i> stellst du ein, wie stark der Bonus zählt; im Original-UCB1 ist <i>c</i> = √2 ≈ 1,41.</p>
             <div class="tex display" data-tex="a_t = \arg\max_a \Big(\hat q_a + c\sqrt{\tfrac{\ln t}{n_a}}\Big)"></div>
           </article>
         </div>
@@ -433,7 +433,7 @@
             <p><b>Multi-Armed-Bandit-Problem:</b> Ein Agent wählt wiederholt eine von <i>k</i> Aktionen mit unbekannter Belohnungsverteilung und will die Summe der Belohnungen maximieren.</p>
             <p><b>Exploration vs. Exploitation:</b> Wer nur ausnutzt, findet bessere Optionen nie. Wer nur erkundet, verschenkt Gewinne. Gute Strategien balancieren beides.</p>
             <p><b>Schätzen:</b> <span class="tex" data-tex="\hat q_a = g_a / n_a"></span>, schrittweise berechnet mit <span class="tex" data-tex="\hat q \leftarrow \hat q + \tfrac{1}{n}(r - \hat q)"></span>.</p>
-            <p><b>Bewerten:</b> Der Regret <span class="tex" data-tex="R_T = T\cdot p^* - \sum r_t"></span> misst den Verlust gegenüber der besten Wahl. ε-Greedy und UCB1 halten ihn deutlich kleiner als Zufall oder reines Greedy.</p>
+            <p><b>Bewerten:</b> Der Regret <span class="tex" data-tex="R_T = T\cdot p^* - \sum r_t"></span> misst den Verlust gegenüber der besten Wahl. Bei vielen Zügen halten ε-Greedy und UCB1 ihn deutlich kleiner als Zufall oder reines Greedy. Bei sehr wenigen Zügen lohnt sich Erkunden dagegen kaum.</p>
           </div>
         </div>
       </div>
