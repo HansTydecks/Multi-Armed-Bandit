@@ -13,7 +13,7 @@ Vier Spielautomaten („einarmige Banditen“) zahlen mit geheimen Gewinnchancen
 
 1. **Problem & Modell** – Agent, Umgebung, Belohnung; Exploration vs. Exploitation
 2. **Selbst spielen** – vier gezeichnete Automaten (Hebel ziehen, klicken oder Tasten 1–4), Schätzwerte q̂ = g/n, Auflösung mit wahren Chancen, Regret und erwartetem Regret
-3. **Mathematik** – Erwartungswert, Schätzwert, inkrementelles Update mit Herleitung, Regret, Rechenbeispiel mit den eigenen Zahlen (Formeln mit KaTeX)
+3. **Mathematik** – Erwartungswert, Schätzwert, inkrementelles Update mit Herleitung, Regret, Rechenbeispiel mit den eigenen Zahlen (Formeln mit KaTeX); jede Formel ist per Hover, Tastatur (Tab) oder Antippen erklärbar – eine Karte zeigt die Bedeutung aller Symbole (`src/formelhilfe.js`)
 4. **Strategien** – Zufällig, Greedy, ε-Greedy und (Vertiefung) UCB1 spielen live dieselben Automaten; jede Entscheidung wird als Exploration oder Exploitation erklärt
 5. **Simulation** – 200 Läufe × 1.000 Züge in Millisekunden; Diagramm für Ø kumulierten Regret, Ø Gewinn pro Zug und Anteil bester Automat; ε-Vergleich, Drift und feste Schrittweite α
 6. **Alltag** – Restaurantwahl, Empfehlungs-Feed, klinische Studien, A/B-Tests
@@ -33,7 +33,7 @@ Leitfragen in jedem Abschnitt strukturieren die Arbeit. Eine Runde dauert etwa f
 ```bash
 npm install
 npm run dev       # Entwicklungsserver
-npm test          # Tests der Bandit-Logik (ohne Abhängigkeiten)
+npm test          # Tests der Bandit-Logik und der Formelhilfe (ohne Abhängigkeiten)
 npm run build     # statische Seite nach dist/
 npm run preview   # gebaute Seite lokal ansehen
 ```

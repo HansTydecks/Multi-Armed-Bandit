@@ -7,6 +7,7 @@ import {
 } from './bandit.js';
 import { createMachine, SYMBOL_DEFS, LETTERS, HUES } from './machine.js';
 import { drawLineChart, renderLegend } from './chart.js';
+import { initFormelhilfe, texHtml } from './formelhilfe.js';
 
 // ---------------------------------------------------------------- Hilfsfunktionen
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -18,15 +19,16 @@ const tnMax = (v, d = 2) => fmtMax(v, d).replace(/\./g, '\\,').replace(',', '{,}
 const pct = (v) => `${fmt(v * 100)} %`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function tex(src, display = false) {
-  return katex.renderToString(src, { displayMode: display, throwOnError: false, output: 'htmlAndMathml' });
-}
+// Formelhilfe: Erklär-Karte zu den Symbolen jeder Formel (Hover, Fokus, Antippen)
+const formelhilfe = initFormelhilfe(katex);
+const tex = (src, display = false) => texHtml(katex, src, display);
 function renderTex(root = document) {
   for (const el of $$('.tex[data-tex]', root)) {
     if (el.dataset.done) continue;
     katex.render(el.dataset.tex, el, { displayMode: el.classList.contains('display'), throwOnError: false });
     el.dataset.done = '1';
   }
+  formelhilfe.enhance(root);
 }
 
 document.body.insertAdjacentHTML('afterbegin', SYMBOL_DEFS);
@@ -188,7 +190,7 @@ function finishGame() {
       <td>${fmt(p, 2)}</td><td>${fmt(stats.n[i])}</td><td>${fmt(stats.g[i])}</td>
       <td>${stats.n[i] ? fmt(stats.q[i], 2) : '–'}</td></tr>`).join('');
   let text = `Der beste Automat war <b>${LETTERS[best]}</b> mit <b>p* = ${fmt(pStar, 2)}</b>. Du hast ihn <b>${fmt(stats.n[best])}-mal</b> gezogen (${pct(stats.n[best] / T)} deiner Züge). `;
-  text += `Der <b>erwartete Regret</b> deiner Wahl beträgt Σ n<sub>a</sub>·Δ<sub>a</sub> = <b>${fmtMax(ER, 2)}</b> Münzen. `;
+  text += `Der <b>erwartete Regret</b> deiner Wahl beträgt <span class="tex" data-tex="\\sum_a n_a\\,\\Delta_a"></span> = <b>${fmtMax(ER, 2)}</b> Münzen. `;
   if (R < 0) text += 'Dein tatsächlicher Regret ist negativ: Du hattest mehr Glück als im Durchschnitt zu erwarten war.';
   else if (ER < 2) text += 'Sehr gut – du hast den besten Automaten schnell gefunden und konsequent genutzt.';
   else if (stats.n[best] < T / 3) text += 'Den besten Automaten hast du eher selten gezogen. Hast du ihn zu früh abgeschrieben – oder zu lange andere getestet?';

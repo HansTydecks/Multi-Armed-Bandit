@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node test/bandit.test.mjs"
+    "test": "node test/bandit.test.mjs && node test/formelhilfe.test.mjs"
   },
   "dependencies": {
     "katex": "^0.19.4"

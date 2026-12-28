@@ -451,3 +451,65 @@ select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); 
   .merke { padding: 20px; }
   .slider, .select { min-width: 140px; flex: 1 1 140px; }
 }
+
+/* ============================================================ Formelhilfe */
+.tex[data-tex] { cursor: help; border-radius: 4px; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+.tex[data-tex]:not(.display):not(.tex-block) {
+  display: inline-block; text-indent: 0;
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--primary) 55%, transparent) 40%, transparent 0);
+  background-size: 4px 1.5px; background-repeat: repeat-x; background-position: 0 100%; padding-bottom: 2px;
+}
+.tex[data-tex]:not(.display):not(.tex-block):hover,
+.tex[data-tex]:not(.display):not(.tex-block).fh-active { background-color: var(--primary-soft); }
+.tex.display[data-tex], .tex-block { position: relative; }
+.tex.display[data-tex] { padding-left: 26px; padding-right: 26px; }
+.tex.display[data-tex]::after, .tex-block::after {
+  content: "i"; position: absolute; top: 6px; right: 7px; width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center; font: italic 700 11px/1 Georgia, "Times New Roman", serif;
+  color: var(--primary-strong); background: var(--primary-soft); opacity: .75; pointer-events: none;
+}
+.tex-block { display: block; border: 1px solid transparent; margin: 0 -6px; padding: 0 26px; overflow-x: auto; overflow-y: hidden; }
+.tex.display[data-tex]:hover, .tex.display[data-tex].fh-active,
+.tex-block:hover, .tex-block.fh-active { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+.tex.display[data-tex]:hover::after, .tex.display.fh-active::after, .tex-block:hover::after, .tex-block.fh-active::after { opacity: 1; }
+.tex[data-tex]:focus { outline: none; }
+.tex[data-tex]:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.fh-tip { display: flex; align-items: flex-start; gap: 10px; margin: -6px 0 20px; font-size: .93rem; color: var(--muted); }
+.fh-tip-icon {
+  flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; display: grid; place-items: center;
+  font: italic 700 13px/1 Georgia, "Times New Roman", serif; color: var(--primary-strong); background: var(--primary-soft);
+}
+
+.fh-card {
+  position: fixed; z-index: 200; left: 0; top: 0;
+  width: max-content; max-width: min(380px, calc(100vw - 16px));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 12px 8px; border-radius: 12px;
+  color: var(--ink); border: 1px solid var(--line);
+  /* Schatten oben/unten zeigen an, dass sich die Karte scrollen lässt */
+  background:
+    linear-gradient(var(--surface) 30%, transparent) center top / 100% 36px no-repeat local,
+    linear-gradient(transparent, var(--surface) 70%) center bottom / 100% 36px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(20, 10, 50, .2), transparent) center top / 100% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(20, 10, 50, .2), transparent) center bottom / 100% 10px no-repeat scroll,
+    var(--surface);
+  box-shadow: 0 2px 6px rgba(30, 20, 70, .10), 0 14px 36px rgba(30, 20, 70, .18);
+  font-size: .88rem; line-height: 1.45; text-align: left;
+  opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s;
+}
+.fh-card[data-side="above"] { transform: translateY(-3px); }
+.fh-card.is-open { opacity: 1; transform: none; }
+.fh-card:focus { outline: none; }
+.fh-card[hidden] { display: none; }
+@media (prefers-color-scheme: dark) { .fh-card { box-shadow: 0 2px 6px rgba(0, 0, 0, .4), 0 14px 36px rgba(0, 0, 0, .5); border-color: #403a5e; } }
+.fh-head { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 750; color: var(--teal); margin-bottom: 6px; }
+.fh-rows { display: grid; grid-template-columns: minmax(2.6em, max-content) 1fr; }
+.fh-row { display: contents; }
+.fh-sym, .fh-desc { padding: 6px 0; border-top: 1px solid var(--line); }
+.fh-row:first-child .fh-sym, .fh-row:first-child .fh-desc { border-top: 0; padding-top: 2px; }
+.fh-sym { padding-right: 12px; color: var(--primary-strong); white-space: nowrap; text-align: center; }
+.fh-sym .katex { font-size: 1.2em; }
+@media (max-width: 520px) { .fh-card { font-size: .84rem; padding: 8px 10px 6px; } .fh-sym { padding-right: 9px; } }
+.fh-desc { color: var(--ink); }
+.strat-card .tex.display[data-tex] { padding: 18px 6px 6px; }
